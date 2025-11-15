@@ -1,0 +1,32 @@
+.counter-payment-page {
+  max-width: 1400px;
+}
+
+.counter-payment-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.counter-payment-page h1 {
+  font-size: 32px;
+  color: #333;
+}
+
+.revenue-summary {
+  font-size: 16px;
+  color: #666;
+  padding: 12px 24px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.revenue-summary strong {
+  color: #4CAF50;
+  font-size: 20px;
+}
+
