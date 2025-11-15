@@ -12,6 +12,8 @@ function CustomerManagement() {
   const [showModal, setShowModal] = useState(false)
   const [editingCustomer, setEditingCustomer] = useState(null)
   const [formData, setFormData] = useState({ name: '', phone: '', email: '', address: '' })
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [customerToDelete, setCustomerToDelete] = useState(null)
 
   useEffect(() => {
     loadCustomers()
@@ -31,6 +33,7 @@ function CustomerManagement() {
       setError('')
     } catch (err) {
       setError('Không thể tải danh sách khách hàng')
+      showNotification('Không thể tải danh sách khách hàng', 'error')
       console.error('Error loading customers:', err)
     } finally {
       setLoading(false)
@@ -54,15 +57,24 @@ function CustomerManagement() {
     setShowModal(true)
   }
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Bạn có chắc muốn xóa khách hàng này?')) {
-      try {
-        await customerService.deleteCustomer(id)
-        await loadCustomers()
-        showNotification('Xóa khách hàng thành công', 'success')
-      } catch (err) {
-        showNotification(err.message || 'Không thể xóa khách hàng', 'error')
-      }
+  const handleDelete = (id) => {
+    setCustomerToDelete(id)
+    setShowDeleteConfirm(true)
+  }
+
+  const confirmDelete = async () => {
+    if (!customerToDelete) return
+    
+    try {
+      await customerService.deleteCustomer(customerToDelete)
+      await loadCustomers()
+      showNotification('Xóa khách hàng thành công', 'success')
+      setShowDeleteConfirm(false)
+      setCustomerToDelete(null)
+    } catch (err) {
+      showNotification(err.message || 'Không thể xóa khách hàng', 'error')
+      setShowDeleteConfirm(false)
+      setCustomerToDelete(null)
     }
   }
 
@@ -200,6 +212,27 @@ function CustomerManagement() {
             <div className="modal-actions">
               <button className="btn-primary" onClick={handleSave}>Lưu</button>
               <button className="btn-secondary" onClick={() => setShowModal(false)}>Hủy</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal xác nhận xóa */}
+      {showDeleteConfirm && (
+        <div className="modal-overlay" onClick={() => setShowDeleteConfirm(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Xác nhận xóa khách hàng</h2>
+            <p>Bạn có chắc chắn muốn xóa khách hàng này? Hành động này không thể hoàn tác.</p>
+            <div className="modal-actions">
+              <button className="btn-secondary" onClick={() => {
+                setShowDeleteConfirm(false)
+                setCustomerToDelete(null)
+              }}>
+                Hủy
+              </button>
+              <button className="btn-delete" onClick={confirmDelete}>
+                Xóa
+              </button>
             </div>
           </div>
         </div>

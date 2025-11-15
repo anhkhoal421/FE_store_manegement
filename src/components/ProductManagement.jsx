@@ -23,6 +23,8 @@ function ProductManagement() {
     price: '', 
     unit: 'pcs' 
   })
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [productToDelete, setProductToDelete] = useState(null)
 
   const loadCategories = async () => {
     try {
@@ -58,6 +60,7 @@ function ProductManagement() {
       setError('')
     } catch (err) {
       setError('Không thể tải danh sách sản phẩm')
+      showNotification('Không thể tải danh sách sản phẩm', 'error')
       console.error('Error loading products:', err)
     }
   }
@@ -74,6 +77,7 @@ function ProductManagement() {
         ])
       } catch {
         setError('Không thể tải dữ liệu')
+        showNotification('Không thể tải dữ liệu', 'error')
       } finally {
         setLoading(false)
       }
@@ -107,15 +111,24 @@ function ProductManagement() {
     setShowModal(true)
   }
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Bạn có chắc muốn xóa sản phẩm này?')) {
-      try {
-        await productService.deleteProduct(id)
-        await loadProducts()
-        showNotification('Xóa sản phẩm thành công', 'success')
-      } catch (err) {
-        showNotification(err.message || 'Không thể xóa sản phẩm', 'error')
-      }
+  const handleDelete = (id) => {
+    setProductToDelete(id)
+    setShowDeleteConfirm(true)
+  }
+
+  const confirmDelete = async () => {
+    if (!productToDelete) return
+    
+    try {
+      await productService.deleteProduct(productToDelete)
+      await loadProducts()
+      showNotification('Xóa sản phẩm thành công', 'success')
+      setShowDeleteConfirm(false)
+      setProductToDelete(null)
+    } catch (err) {
+      showNotification(err.message || 'Không thể xóa sản phẩm', 'error')
+      setShowDeleteConfirm(false)
+      setProductToDelete(null)
     }
   }
 
@@ -153,8 +166,10 @@ function ProductManagement() {
           ...editingProduct,
           ...productData
         })
+        showNotification('Cập nhật sản phẩm thành công', 'success')
       } else {
         await productService.createProduct(productData)
+        showNotification('Tạo sản phẩm thành công', 'success')
       }
       
       setShowModal(false)
@@ -314,6 +329,27 @@ function ProductManagement() {
             <div className="modal-actions">
               <button className="btn-primary" onClick={handleSave}>Lưu</button>
               <button className="btn-secondary" onClick={() => setShowModal(false)}>Hủy</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal xác nhận xóa */}
+      {showDeleteConfirm && (
+        <div className="modal-overlay" onClick={() => setShowDeleteConfirm(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Xác nhận xóa sản phẩm</h2>
+            <p>Bạn có chắc chắn muốn xóa sản phẩm này? Hành động này không thể hoàn tác.</p>
+            <div className="modal-actions">
+              <button className="btn-secondary" onClick={() => {
+                setShowDeleteConfirm(false)
+                setProductToDelete(null)
+              }}>
+                Hủy
+              </button>
+              <button className="btn-delete" onClick={confirmDelete}>
+                Xóa
+              </button>
             </div>
           </div>
         </div>

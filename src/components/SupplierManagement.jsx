@@ -11,6 +11,8 @@ function SupplierManagement() {
   const [showModal, setShowModal] = useState(false)
   const [editingSupplier, setEditingSupplier] = useState(null)
   const [formData, setFormData] = useState({ name: '', phone: '', email: '', address: '' })
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [supplierToDelete, setSupplierToDelete] = useState(null)
 
   useEffect(() => {
     loadSuppliers()
@@ -30,6 +32,7 @@ function SupplierManagement() {
       setError('')
     } catch (err) {
       setError('Không thể tải danh sách nhà cung cấp')
+      showNotification('Không thể tải danh sách nhà cung cấp', 'error')
       console.error('Error loading suppliers:', err)
     } finally {
       setLoading(false)
@@ -53,15 +56,24 @@ function SupplierManagement() {
     setShowModal(true)
   }
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Bạn có chắc muốn xóa nhà cung cấp này?')) {
-      try {
-        await supplierService.deleteSupplier(id)
-        await loadSuppliers()
-        showNotification('Xóa nhà cung cấp thành công', 'success')
-      } catch (err) {
-        showNotification(err.message || 'Không thể xóa nhà cung cấp', 'error')
-      }
+  const handleDelete = (id) => {
+    setSupplierToDelete(id)
+    setShowDeleteConfirm(true)
+  }
+
+  const confirmDelete = async () => {
+    if (!supplierToDelete) return
+    
+    try {
+      await supplierService.deleteSupplier(supplierToDelete)
+      await loadSuppliers()
+      showNotification('Xóa nhà cung cấp thành công', 'success')
+      setShowDeleteConfirm(false)
+      setSupplierToDelete(null)
+    } catch (err) {
+      showNotification(err.message || 'Không thể xóa nhà cung cấp', 'error')
+      setShowDeleteConfirm(false)
+      setSupplierToDelete(null)
     }
   }
 
@@ -190,6 +202,27 @@ function SupplierManagement() {
             <div className="modal-actions">
               <button className="btn-primary" onClick={handleSave}>Lưu</button>
               <button className="btn-secondary" onClick={() => setShowModal(false)}>Hủy</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal xác nhận xóa */}
+      {showDeleteConfirm && (
+        <div className="modal-overlay" onClick={() => setShowDeleteConfirm(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Xác nhận xóa nhà cung cấp</h2>
+            <p>Bạn có chắc chắn muốn xóa nhà cung cấp này? Hành động này không thể hoàn tác.</p>
+            <div className="modal-actions">
+              <button className="btn-secondary" onClick={() => {
+                setShowDeleteConfirm(false)
+                setSupplierToDelete(null)
+              }}>
+                Hủy
+              </button>
+              <button className="btn-delete" onClick={confirmDelete}>
+                Xóa
+              </button>
             </div>
           </div>
         </div>

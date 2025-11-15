@@ -1,5 +1,6 @@
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { authService } from '../services/authService'
+import NotificationContainer from './Notification'
 import './Layout.css'
 
 function Layout({ onLogout }) {
@@ -26,6 +27,7 @@ function Layout({ onLogout }) {
 
   return (
     <div className="layout">
+      <NotificationContainer />
       <aside className="sidebar">
         <div className="sidebar-header">
           <h2>💄 Mỹ Phẩm Store</h2>

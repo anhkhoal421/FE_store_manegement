@@ -15,7 +15,6 @@ import InventoryManagement from './components/InventoryManagement'
 import EmployeeManagement from './components/EmployeeManagement'
 import CategoryManagement from './components/CategoryManagement'
 import { authService } from './services/authService'
-import NotificationContainer from './components/Notification'
 import './App.css'
 
 function App() {
@@ -39,7 +38,6 @@ function App() {
 
   return (
     <Router>
-      <NotificationContainer />
       <Routes>
         <Route 
           path="/login" 

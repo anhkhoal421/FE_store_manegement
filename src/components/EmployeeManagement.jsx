@@ -12,6 +12,8 @@ function EmployeeManagement() {
   const [showModal, setShowModal] = useState(false)
   const [editingEmployee, setEditingEmployee] = useState(null)
   const [formData, setFormData] = useState({ username: '', password: '', fullName: '', role: 'staff' })
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [employeeToDelete, setEmployeeToDelete] = useState(null)
 
   useEffect(() => {
     loadEmployees()
@@ -66,15 +68,24 @@ function EmployeeManagement() {
     setShowModal(true)
   }
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Bạn có chắc muốn xóa nhân viên này?')) {
-      try {
-        await userService.deleteUser(id)
-        await loadEmployees()
-        showNotification('Xóa nhân viên thành công', 'success')
-      } catch (err) {
-        showNotification(err.message || 'Không thể xóa nhân viên', 'error')
-      }
+  const handleDelete = (id) => {
+    setEmployeeToDelete(id)
+    setShowDeleteConfirm(true)
+  }
+
+  const confirmDelete = async () => {
+    if (!employeeToDelete) return
+    
+    try {
+      await userService.deleteUser(employeeToDelete)
+      await loadEmployees()
+      showNotification('Xóa nhân viên thành công', 'success')
+      setShowDeleteConfirm(false)
+      setEmployeeToDelete(null)
+    } catch (err) {
+      showNotification(err.message || 'Không thể xóa nhân viên', 'error')
+      setShowDeleteConfirm(false)
+      setEmployeeToDelete(null)
     }
   }
 
@@ -217,6 +228,27 @@ function EmployeeManagement() {
             <div className="modal-actions">
               <button className="btn-primary" onClick={handleSave}>Lưu</button>
               <button className="btn-secondary" onClick={() => setShowModal(false)}>Hủy</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal xác nhận xóa */}
+      {showDeleteConfirm && (
+        <div className="modal-overlay" onClick={() => setShowDeleteConfirm(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Xác nhận xóa nhân viên</h2>
+            <p>Bạn có chắc chắn muốn xóa nhân viên này? Hành động này không thể hoàn tác.</p>
+            <div className="modal-actions">
+              <button className="btn-secondary" onClick={() => {
+                setShowDeleteConfirm(false)
+                setEmployeeToDelete(null)
+              }}>
+                Hủy
+              </button>
+              <button className="btn-delete" onClick={confirmDelete}>
+                Xóa
+              </button>
             </div>
           </div>
         </div>

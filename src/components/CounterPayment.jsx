@@ -20,6 +20,8 @@ function CounterPayment() {
     amount: '',
     paymentMethod: 'cash'
   })
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [paymentToDelete, setPaymentToDelete] = useState(null)
 
   useEffect(() => {
     loadData()
@@ -69,6 +71,7 @@ function CounterPayment() {
       setError('')
     } catch (err) {
       setError('Không thể tải danh sách thanh toán')
+      showNotification('Không thể tải danh sách thanh toán', 'error')
       console.error('Error loading payments:', err)
     } finally {
       setLoading(false)
@@ -147,15 +150,24 @@ function CounterPayment() {
     }
   }
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Bạn có chắc muốn xóa giao dịch thanh toán này?')) {
-      try {
-        await paymentService.deletePayment(id)
-        showNotification('Xóa thanh toán thành công', 'success')
-        await loadData()
-      } catch (err) {
-        showNotification(err.message || 'Không thể xóa thanh toán', 'error')
-      }
+  const handleDelete = (id) => {
+    setPaymentToDelete(id)
+    setShowDeleteConfirm(true)
+  }
+
+  const confirmDelete = async () => {
+    if (!paymentToDelete) return
+    
+    try {
+      await paymentService.deletePayment(paymentToDelete)
+      showNotification('Xóa thanh toán thành công', 'success')
+      setShowDeleteConfirm(false)
+      setPaymentToDelete(null)
+      await loadData()
+    } catch (err) {
+      showNotification(err.message || 'Không thể xóa thanh toán', 'error')
+      setShowDeleteConfirm(false)
+      setPaymentToDelete(null)
     }
   }
 
@@ -432,6 +444,27 @@ function CounterPayment() {
                 setSelectedPayment(null)
                 setSelectedOrder(null)
               }}>Đóng</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal xác nhận xóa */}
+      {showDeleteConfirm && (
+        <div className="modal-overlay" onClick={() => setShowDeleteConfirm(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Xác nhận xóa giao dịch thanh toán</h2>
+            <p>Bạn có chắc chắn muốn xóa giao dịch thanh toán này? Hành động này không thể hoàn tác.</p>
+            <div className="modal-actions">
+              <button className="btn-secondary" onClick={() => {
+                setShowDeleteConfirm(false)
+                setPaymentToDelete(null)
+              }}>
+                Hủy
+              </button>
+              <button className="btn-delete" onClick={confirmDelete}>
+                Xóa
+              </button>
             </div>
           </div>
         </div>

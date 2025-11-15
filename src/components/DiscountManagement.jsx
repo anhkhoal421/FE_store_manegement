@@ -22,6 +22,8 @@ function DiscountManagement() {
     usageLimit: '', 
     status: 'active' 
   })
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [discountToDelete, setDiscountToDelete] = useState(null)
 
   useEffect(() => {
     loadDiscounts()
@@ -44,6 +46,7 @@ function DiscountManagement() {
       setError('')
     } catch (err) {
       setError('Không thể tải danh sách mã giảm giá')
+      showNotification('Không thể tải danh sách mã giảm giá', 'error')
       console.error('Error loading discounts:', err)
     } finally {
       setLoading(false)
@@ -82,15 +85,24 @@ function DiscountManagement() {
     setShowModal(true)
   }
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Bạn có chắc muốn xóa mã giảm giá này?')) {
-      try {
-        await promotionService.deletePromotion(id)
-        await loadDiscounts()
-        showNotification('Xóa mã giảm giá thành công', 'success')
-      } catch (err) {
-        showNotification(err.message || 'Không thể xóa mã giảm giá', 'error')
-      }
+  const handleDelete = (id) => {
+    setDiscountToDelete(id)
+    setShowDeleteConfirm(true)
+  }
+
+  const confirmDelete = async () => {
+    if (!discountToDelete) return
+    
+    try {
+      await promotionService.deletePromotion(discountToDelete)
+      await loadDiscounts()
+      showNotification('Xóa mã giảm giá thành công', 'success')
+      setShowDeleteConfirm(false)
+      setDiscountToDelete(null)
+    } catch (err) {
+      showNotification(err.message || 'Không thể xóa mã giảm giá', 'error')
+      setShowDeleteConfirm(false)
+      setDiscountToDelete(null)
     }
   }
 
@@ -291,6 +303,27 @@ function DiscountManagement() {
             <div className="modal-actions">
               <button className="btn-primary" onClick={handleSave}>Lưu</button>
               <button className="btn-secondary" onClick={() => setShowModal(false)}>Hủy</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal xác nhận xóa */}
+      {showDeleteConfirm && (
+        <div className="modal-overlay" onClick={() => setShowDeleteConfirm(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Xác nhận xóa mã giảm giá</h2>
+            <p>Bạn có chắc chắn muốn xóa mã giảm giá này? Hành động này không thể hoàn tác.</p>
+            <div className="modal-actions">
+              <button className="btn-secondary" onClick={() => {
+                setShowDeleteConfirm(false)
+                setDiscountToDelete(null)
+              }}>
+                Hủy
+              </button>
+              <button className="btn-delete" onClick={confirmDelete}>
+                Xóa
+              </button>
             </div>
           </div>
         </div>

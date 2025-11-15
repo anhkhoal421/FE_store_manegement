@@ -11,6 +11,8 @@ function CategoryManagement() {
   const [showModal, setShowModal] = useState(false)
   const [editingCategory, setEditingCategory] = useState(null)
   const [formData, setFormData] = useState({ categoryName: '' })
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [categoryToDelete, setCategoryToDelete] = useState(null)
 
   useEffect(() => {
     loadCategories()
@@ -30,6 +32,7 @@ function CategoryManagement() {
       setError('')
     } catch (err) {
       setError('Không thể tải danh sách danh mục')
+      showNotification('Không thể tải danh sách danh mục', 'error')
       console.error('Error loading categories:', err)
     } finally {
       setLoading(false)
@@ -48,15 +51,24 @@ function CategoryManagement() {
     setShowModal(true)
   }
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Bạn có chắc muốn xóa danh mục này?')) {
-      try {
-        await categoryService.deleteCategory(id)
-        await loadCategories()
-        showNotification('Xóa danh mục thành công', 'success')
-      } catch (err) {
-        showNotification(err.message || 'Không thể xóa danh mục', 'error')
-      }
+  const handleDelete = (id) => {
+    setCategoryToDelete(id)
+    setShowDeleteConfirm(true)
+  }
+
+  const confirmDelete = async () => {
+    if (!categoryToDelete) return
+    
+    try {
+      await categoryService.deleteCategory(categoryToDelete)
+      await loadCategories()
+      showNotification('Xóa danh mục thành công', 'success')
+      setShowDeleteConfirm(false)
+      setCategoryToDelete(null)
+    } catch (err) {
+      showNotification(err.message || 'Không thể xóa danh mục', 'error')
+      setShowDeleteConfirm(false)
+      setCategoryToDelete(null)
     }
   }
 
@@ -157,6 +169,27 @@ function CategoryManagement() {
             <div className="modal-actions">
               <button className="btn-primary" onClick={handleSave}>Lưu</button>
               <button className="btn-secondary" onClick={() => setShowModal(false)}>Hủy</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal xác nhận xóa */}
+      {showDeleteConfirm && (
+        <div className="modal-overlay" onClick={() => setShowDeleteConfirm(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Xác nhận xóa danh mục</h2>
+            <p>Bạn có chắc chắn muốn xóa danh mục này? Hành động này không thể hoàn tác.</p>
+            <div className="modal-actions">
+              <button className="btn-secondary" onClick={() => {
+                setShowDeleteConfirm(false)
+                setCategoryToDelete(null)
+              }}>
+                Hủy
+              </button>
+              <button className="btn-delete" onClick={confirmDelete}>
+                Xóa
+              </button>
             </div>
           </div>
         </div>
